@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Club Vocabulary Quiz</title>
+
+  <!-- Tailwind + Canva Element SDK (kept, since you are using Canva Code) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body { box-sizing: border-box; }
+    * { font-family: 'Nunito', sans-serif; }
+    .option-btn { transition: all 0.2s ease; }
+    .option-btn:hover:not(:disabled):not(.selected):not(.correct):not(.incorrect) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(10, 36, 73, 0.15);
+    }
+    .option-btn.selected { border-color:#0a2449; background:#0a2449; color:#fff; }
+    .option-btn.correct  { border-color:#22c55e; background:#22c55e; color:#fff; }
+    .option-btn.incorrect{ border-color:#ef4444; background:#ef4444; color:#fff; }
+
+    .fade-in { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn {
+      from { opacity:0; transform: translateY(10px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+    .progress-fill { transition: width 0.3s ease; }
+  </style>
+</head>
+
+<body class="h-full" style="background-color:#f6f7fb;">
+  <div id="app" class="h-full w-full overflow-auto flex items-center justify-center p-4">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="w-full max-w-md fade-in">
+      <div class="bg-white rounded-2xl shadow-lg p-6 sm:p-8">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style="background-color:#0a2449;">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="#fea106" stroke-width="2">
+              <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </div>
+
+          <h1 id="quiz-title" class="text-2xl sm:text-3xl font-extrabold mb-1" style="color:#0a2449;">
+            Vocabulary & Expressions Quiz
+          </h1>
+          <p id="brand-name" class="text-sm font-semibold" style="color:#fea106;">
+            English Club for USA
+          </p>
+          <p class="text-xs mt-2" style="color:#0a2449;">
+            More than a Club — Your Path to Opportunities.
+          </p>
+        </div>
+
+        <form id="start-form" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-semibold mb-1" style="color:#0a2449;">First Name</label>
+              <input type="text" id="first-name" required
+                class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-orange-400 focus:outline-none transition text-sm"
+                placeholder="John">
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1" style="color:#0a2449;">Last Name</label>
+              <input type="text" id="last-name" required
+                class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-orange-400 focus:outline-none transition text-sm"
+                placeholder="Doe">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold mb-1" style="color:#0a2449;">Email</label>
+            <input type="email" id="email" required
+              class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-orange-400 focus:outline-none transition text-sm"
+              placeholder="john@example.com">
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold mb-1" style="color:#0a2449;">Level</label>
+            <select id="level" required
+              class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-orange-400 focus:outline-none transition text-sm bg-white">
+              <option value="">Select your level</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+
+          <button type="submit" id="start-btn"
+            class="w-full py-4 rounded-xl font-bold text-white text-lg transition hover:opacity-90 active:scale-98"
+            style="background-color:#fea106;">
+            Start Quiz
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="w-full max-w-md hidden">
+      <div class="bg-white rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+
+        <div class="mb-6">
+          <div class="flex justify-between items-center mb-2">
+            <span id="progress-text" class="text-sm font-semibold" style="color:#0a2449;">Question 1/12</span>
+            <span id="score-display" class="text-sm font-semibold" style="color:#fea106;">Score: 0</span>
+          </div>
+
+          <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full progress-fill rounded-full" style="width:8.33%; background-color:#fea106;"></div>
+          </div>
+        </div>
+
+        <div id="question-container" class="mb-6">
+          <p id="question-type" class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#fea106;">
+            Choose the correct meaning
+          </p>
+          <h2 id="question-word" class="text-2xl sm:text-3xl font-extrabold" style="color:#0a2449;">afraid</h2>
+
+          <!-- Example sentence -->
+          <p id="question-example" class="mt-3 text-sm leading-relaxed text-gray-700">
+            Example: The woman was afraid of what she saw.
+          </p>
+        </div>
+
+        <div id="options-container" class="space-y-3 mb-6"></div>
+
+        <button id="next-btn" disabled
+          class="w-full py-4 rounded-xl font-bold text-white text-lg transition disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
+          style="background-color:#0a2449;">
+          Next Question
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="results-screen" class="w-full max-w-md hidden">
+      <div class="bg-white rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+        <div class="text-center mb-6">
+          <div id="score-emoji" class="text-6xl mb-4">🎉</div>
+          <h2 class="text-xl font-bold mb-2" style="color:#0a2449;">Quiz Complete!</h2>
+
+          <div class="inline-flex items-center justify-center px-6 py-3 rounded-full mb-4" style="background-color:#f6f7fb;">
+            <span class="text-3xl font-extrabold" style="color:#0a2449;">You got</span>
+            <span id="final-score" class="text-3xl font-extrabold mx-2" style="color:#fea106;">0</span>
+            <span class="text-3xl font-extrabold" style="color:#0a2449;">/12</span>
+          </div>
+
+          <p id="feedback-message" class="text-lg font-semibold" style="color:#0a2449;">Great job!</p>
+        </div>
+
+        <div id="status-container" class="mb-4">
+          <p id="status-message" class="text-center py-3 rounded-xl font-semibold hidden"></p>
+        </div>
+
+        <button id="restart-btn"
+          class="w-full py-4 rounded-xl font-bold text-white text-lg transition hover:opacity-90"
+          style="background-color:#fea106;">
+          Restart Quiz
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ✅ Includes BOTH Vocabulary + Expressions
+    // Total: 12 questions (10 vocabulary + 2 expressions)
+    const quizData = [
+      // VOCAB (with examples)
+      { type:"vocab", word:"afraid", correct:"feeling fear", options:["feeling fear","very happy","full of energy","confused"], example:"The woman was afraid of what she saw." },
+      { type:"vocab", word:"agree", correct:"to say yes / same opinion", options:["to say yes / same opinion","to argue loudly","to run away","to sleep deeply"], example:"A: The food is very good. B: I agree with you." },
+      { type:"vocab", word:"angry", correct:"very mad", options:["very mad","extremely tired","quite hungry","deeply sad"], example:"She didn’t do her homework, so her father is angry." },
+      { type:"vocab", word:"arrive", correct:"reach a place", options:["reach a place","leave quickly","stay forever","get lost"], example:"The bus always arrives at 4:00." },
+      { type:"vocab", word:"attack", correct:"try to hurt/fight", options:["try to hurt/fight","help someone","cook food","sing a song"], example:"The man attacked the other man first." },
+      { type:"vocab", word:"clever", correct:"smart at solving problems", options:["smart at solving problems","very slow","always hungry","quite lazy"], example:"The clever boy thought of a good idea." },
+      { type:"vocab", word:"cruel", correct:"hurts others / unkind", options:["hurts others / unkind","very gentle","extremely kind","always helpful"], example:"The cruel man yelled at his sister." },
+      { type:"vocab", word:"hide", correct:"put yourself where you can't be seen", options:["put yourself where you can't be seen","show off proudly","dance in public","speak loudly"], example:"The children will hide while you count." },
+      { type:"vocab", word:"promise", correct:"say you will do something for sure", options:["say you will do something for sure","forget everything","lie to someone","change your mind"], example:"He promised to return my key by tomorrow." },
+      { type:"vocab", word:"reply", correct:"answer someone", options:["answer someone","ignore completely","walk away","stay silent"], example:"She asked a question. He replied, “at three.”" },
+
+      // EXPRESSIONS (phrasal / idioms)
+      { type:"expr", word:"come across", correct:"find by chance", options:["find by chance","become angry","leave quickly","clean something"], example:"I came across some old photographs at my parent's house." },
+      { type:"expr", word:"draw the line at", correct:"set a limit", options:["set a limit","start a journey","serve customers","be very happy"], example:"I don't mind sharing a room, but I draw the line at sleeping in the same bed." }
+    ];
+
+    function shuffleArray(array) {
+      const a = [...array];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let currentQuestion = 0;
+    let score = 0;
+    let userAnswers = [];
+    let userData = { firstName:'', lastName:'', email:'', level:'' };
+    let selectedAnswer = null;
+
+    const defaultConfig = {
+      quiz_title: 'Vocabulary & Expressions Quiz',
+      brand_name: 'English Club for USA',
+      start_button_text: 'Start Quiz',
+      excellent_message: 'Excellent! Outstanding work!',
+      good_message: 'Good job! Keep learning!',
+      practice_message: 'Keep practicing! You will improve!'
+    };
+
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultsScreen = document.getElementById('results-screen');
+
+    const startForm = document.getElementById('start-form');
+    const optionsContainer = document.getElementById('options-container');
+    const nextBtn = document.getElementById('next-btn');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // Canva Element SDK (safe)
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          document.getElementById('quiz-title').textContent = config.quiz_title || defaultConfig.quiz_title;
+          document.getElementById('brand-name').textContent = config.brand_name || defaultConfig.brand_name;
+          document.getElementById('start-btn').textContent = config.start_button_text || defaultConfig.start_button_text;
+        },
+        mapToCapabilities: () => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['quiz_title', config.quiz_title || defaultConfig.quiz_title],
+          ['brand_name', config.brand_name || defaultConfig.brand_name],
+          ['start_button_text', config.start_button_text || defaultConfig.start_button_text],
+          ['excellent_message', config.excellent_message || defaultConfig.excellent_message],
+          ['good_message', config.good_message || defaultConfig.good_message],
+          ['practice_message', config.practice_message || defaultConfig.practice_message]
+        ])
+      });
+    }
+
+    startForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      userData.firstName = document.getElementById('first-name').value.trim();
+      userData.lastName  = document.getElementById('last-name').value.trim();
+      userData.email     = document.getElementById('email').value.trim();
+      userData.level     = document.getElementById('level').value;
+
+      startScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      loadQuestion();
+    });
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      const total = quizData.length;
+
+      document.getElementById('question-word').textContent = q.word;
+      document.getElementById('question-example').textContent = `Example: ${q.example}`;
+
+      // Label changes for vocab vs expression
+      document.getElementById('question-type').textContent =
+        (q.type === "expr")
+          ? "Choose the correct meaning of this expression"
+          : "What does this word mean?";
+
+      document.getElementById('progress-text').textContent = `Question ${currentQuestion + 1}/${total}`;
+      document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / total) * 100}%`;
+      document.getElementById('score-display').textContent = `Score: ${score}`;
+
+      selectedAnswer = null;
+      nextBtn.disabled = true;
+
+      const shuffledOptions = shuffleArray(q.options);
+
+      optionsContainer.innerHTML = shuffledOptions.map((option, idx) => `
+        <button class="option-btn w-full py-4 px-5 text-left rounded-xl border-2 border-gray-200 font-semibold transition"
+          data-option="${escapeHtml(option)}"
+          style="color:#0a2449;">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full mr-3 text-sm font-bold"
+            style="background-color:#f6f7fb; color:#0a2449;">
+            ${String.fromCharCode(65 + idx)}
+          </span>
+          ${escapeHtml(option)}
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectOption(btn));
+      });
+
+      nextBtn.textContent = (currentQuestion === total - 1) ? 'See Results' : 'Next Question';
+    }
+
+    function selectOption(btn) {
+      if (selectedAnswer !== null) return;
+
+      selectedAnswer = btn.dataset.option;
+      const q = quizData[currentQuestion];
+      const isCorrect = selectedAnswer === q.correct;
+
+      userAnswers.push({
+        type: q.type,
+        question: q.word,
+        selected: selectedAnswer,
+        correct: q.correct,
+        isCorrect
+      });
+
+      if (isCorrect) {
+        score++;
+        btn.classList.add('correct');
+      } else {
+        btn.classList.add('incorrect');
+        document.querySelectorAll('.option-btn').forEach(b => {
+          if (b.dataset.option === q.correct) b.classList.add('correct');
+        });
+      }
+
+      document.getElementById('score-display').textContent = `Score: ${score}`;
+      nextBtn.disabled = false;
+    }
+
+    nextBtn.addEventListener('click', () => {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) loadQuestion();
+      else showResults();
+    });
+
+    function showResults() {
+      quizScreen.classList.add('hidden');
+      resultsScreen.classList.remove('hidden');
+
+      document.getElementById('final-score').textContent = score;
+
+      const config = (window.elementSdk && window.elementSdk.config) ? window.elementSdk.config : defaultConfig;
+
+      let emoji, message;
+      if (score >= Math.ceil(quizData.length * 0.85)) {
+        emoji = '🏆';
+        message = config.excellent_message || defaultConfig.excellent_message;
+      } else if (score >= Math.ceil(quizData.length * 0.55)) {
+        emoji = '👍';
+        message = config.good_message || defaultConfig.good_message;
+      } else {
+        emoji = '💪';
+        message = config.practice_message || defaultConfig.practice_message;
+      }
+
+      document.getElementById('score-emoji').textContent = emoji;
+      document.getElementById('feedback-message').textContent = message;
+
+      sendResults();
+    }
+
+    async function sendResults() {
+      const statusMessage = document.getElementById('status-message');
+      statusMessage.classList.remove('hidden');
+      statusMessage.textContent = 'Sending…';
+      statusMessage.style.color = '#0a2449';
+      statusMessage.style.backgroundColor = '#f6f7fb';
+
+      // ✅ Your Apps Script URL
+      const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx4fGmuvLDAthjewQ_WxzOilbh5wTXpdz3XQ9ALNu7DoH5BcKmEN4EVkyyr0xGN8SPEJg/exec';
+
+      const fd = new FormData();
+      fd.append('firstName', userData.firstName);
+      fd.append('lastName',  userData.lastName);
+      fd.append('email',     userData.email);
+      fd.append('level',     userData.level);
+      fd.append('score',     `${score}/${quizData.length}`);
+      fd.append('answers',   JSON.stringify(userAnswers));
+
+      try {
+        await fetch(SCRIPT_URL, { method:'POST', body: fd, mode:'no-cors' });
+
+        statusMessage.textContent = '✅ Saved successfully!';
+        statusMessage.style.color = '#22c55e';
+        statusMessage.style.backgroundColor = '#f0fdf4';
+      } catch (err) {
+        statusMessage.textContent = '❌ Network error.';
+        statusMessage.style.color = '#ef4444';
+        statusMessage.style.backgroundColor = '#fef2f2';
+      }
+    }
+
+    restartBtn.addEventListener('click', () => {
+      currentQuestion = 0;
+      score = 0;
+      userAnswers = [];
+      selectedAnswer = null;
+
+      document.getElementById('status-message').classList.add('hidden');
+
+      resultsScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      quizScreen.classList.add('hidden');
+
+      startForm.reset();
+    });
+
+    // Safety: escape HTML in options
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'","&#039;");
+    }
+  </script>
+</body>
+</html>
